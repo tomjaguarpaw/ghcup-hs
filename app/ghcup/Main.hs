@@ -310,7 +310,7 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
 #endif
             Install installCommand     -> install installCommand settings appState leanAppstate
             InstallCabalLegacy iopts   -> install (Left (InstallCabal iopts)) settings appState leanAppstate
-            Test testCommand           -> test testCommand settings appState runLogger
+            Test testCommand           -> test testCommand settings appState leanAppstate
             Set setCommand             -> set setCommand settings runAppState runLeanAppState runLogger
             UnSet unsetCommand         -> unset unsetCommand runLeanAppState runLogger
             List lo                    -> list lo no_color (pager settings) runAppState

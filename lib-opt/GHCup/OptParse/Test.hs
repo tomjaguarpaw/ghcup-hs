@@ -161,10 +161,11 @@ runTestGHC appstate' =
     -------------------
 
 
-test :: TestCommand -> Settings -> IO AppState -> (ReaderT LeanAppState IO () -> IO ()) -> IO ExitCode
-test testCommand settings getAppState' runLogger = case testCommand of
+test :: TestCommand -> Settings -> IO AppState -> LeanAppState -> IO ExitCode
+test testCommand settings getAppState' leanAppstate = case testCommand of
   (TestGHC iopts) -> go iopts
  where
+  runLogger = flip runReaderT leanAppstate
   guessMode = if guessVersion settings then GLaxWithInstalled else GStrict
 
   go :: TestOptions -> IO ExitCode
