@@ -308,8 +308,8 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
               s' <- appState
               liftIO $ brickMain s' >> pure ExitSuccess
 #endif
-            Install installCommand     -> install installCommand settings appState runLogger
-            InstallCabalLegacy iopts   -> install (Left (InstallCabal iopts)) settings appState runLogger
+            Install installCommand     -> install installCommand settings appState leanAppstate
+            InstallCabalLegacy iopts   -> install (Left (InstallCabal iopts)) settings appState leanAppstate
             Test testCommand           -> test testCommand settings appState runLogger
             Set setCommand             -> set setCommand settings runAppState runLeanAppState runLogger
             UnSet unsetCommand         -> unset unsetCommand runLeanAppState runLogger

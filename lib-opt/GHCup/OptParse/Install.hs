@@ -327,8 +327,8 @@ runInstGHC appstate' =
     -------------------
 
 
-install :: Either InstallCommand InstallOptions -> Settings -> IO AppState -> (ReaderT LeanAppState IO () -> IO ()) -> IO ExitCode
-install installCommand settings getAppState' runLogger = case installCommand of
+install :: Either InstallCommand InstallOptions -> Settings -> IO AppState -> LeanAppState -> IO ExitCode
+install installCommand settings getAppState' leanAppstate = case installCommand of
   (Right iGHCopts) -> do
     runLogger (logWarn "This is an old-style command for installing GHC. Use 'ghcup install ghc' instead.")
     installGHC iGHCopts
@@ -337,6 +337,7 @@ install installCommand settings getAppState' runLogger = case installCommand of
   (Left (InstallHLS iopts))    -> installHLS iopts
   (Left (InstallStack iopts))  -> installStack iopts
  where
+  runLogger = flip runReaderT leanAppstate
   guessMode = if guessVersion settings then GLax else GStrict
   installGHC :: InstallOptions -> IO ExitCode
   installGHC InstallOptions{..} = do
