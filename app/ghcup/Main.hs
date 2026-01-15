@@ -284,10 +284,9 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                 -- TODO: always run for windows
                 runConstEffectIOE silentLogger (runConstEffect s' (runE ensureShimGen)) >>= \case
                   VRight _ -> pure ()
-                  VLeft e -> do
-                    runLogger
-                      (logError $ T.pack $ prettyHFError e)
-                    exitWith (ExitFailure 30)
+                  VLeft e -> runLogger $ do
+                    logError $ T.pack $ prettyHFError e
+                    liftIO (exitWith (ExitFailure 30))
                 pure s'
 
 
