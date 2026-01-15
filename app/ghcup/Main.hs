@@ -223,7 +223,7 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
           let appState :: IO AppState
               appState = do
                 pfreq <- case platformOverride settings of
-                           Just pfreq' -> return pfreq'
+                           Just pfreq' -> runLogger $ return pfreq'
                            Nothing -> runLogger $ (runE @'[NoCompatiblePlatform, NoCompatibleArch, DistroNotFound] $ platformRequest) >>= \case
                                           VRight r -> pure r
                                           VLeft e -> do
