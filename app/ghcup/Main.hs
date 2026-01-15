@@ -226,10 +226,9 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                            Just pfreq' -> return pfreq'
                            Nothing -> (runLogger . runE @'[NoCompatiblePlatform, NoCompatibleArch, DistroNotFound] $ platformRequest) >>= \case
                                           VRight r -> pure r
-                                          VLeft e -> do
-                                            runLogger
-                                              (logError $ T.pack $ prettyHFError e)
-                                            runLogger (liftIO (exitWith (ExitFailure 2)))
+                                          VLeft e -> runLogger $ do
+                                            logError $ T.pack $ prettyHFError e
+                                            liftIO (exitWith (ExitFailure 2))
 
                 ghcupInfo <-
                   (runConstEffectIOE leanAppstate $ runE @'[ContentLengthError, DigestError, DistroNotFound, DownloadFailed, FileDoesNotExistError, GPGError, JSONError, NoCompatibleArch, NoCompatiblePlatform, NoDownload, GHCup.Errors.ParseError, ProcessError, UnsupportedSetupCombo, StackPlatformDetectError] $ do
