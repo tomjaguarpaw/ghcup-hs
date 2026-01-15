@@ -245,51 +245,52 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                             liftIO (exitWith (ExitFailure 2))
                 let s' = AppState settings dirs keybindings ghcupInfo pfreq loggerConfig
 
-                runConstEffectIOE s' $ runLogger $ withRunInIO $ \runInIO ->
-                  race_ (runInIO cleanupTrash)
-                        (runInIO (liftIO (threadDelay 5000000) >> (logWarn $ "Killing cleanup thread (exceeded 5s timeout)... please remove leftover files in " <> T.pack (fromGHCupPath recycleDir) <> " manually")))
+                runConstEffectIOE s' $ runLogger $ do
+                  withRunInIO $ \runInIO ->
+                    race_ (runInIO cleanupTrash)
+                          (runInIO (liftIO (threadDelay 5000000) >> (logWarn $ "Killing cleanup thread (exceeded 5s timeout)... please remove leftover files in " <> T.pack (fromGHCupPath recycleDir) <> " manually")))
 
-                runConstEffectIOE s' $ runLogger $ case optCommand of
-                  Nuke -> pure ()
-                  Whereis _ _ -> pure ()
-                  DInfo -> pure ()
-                  ToolRequirements _ -> pure ()
-                  ChangeLog _ -> pure ()
-                  UnSet _ -> pure ()
+                  case optCommand of
+                    Nuke -> pure ()
+                    Whereis _ _ -> pure ()
+                    DInfo -> pure ()
+                    ToolRequirements _ -> pure ()
+                    ChangeLog _ -> pure ()
+                    UnSet _ -> pure ()
 #if defined(BRICK)
-                  Interactive -> pure ()
+                    Interactive -> pure ()
 #endif
-                  -- check for new tools
-                  _
-                    | Just False <- optVerbose -> pure ()
-                    | otherwise -> liftIO (lookupEnv "GHCUP_SKIP_UPDATE_CHECK") >>= \case
-                         Nothing -> void $ runE @'[TagNotFound, DayNotFound, NextVerNotFound, NoToolVersionSet] $ do
-                           newTools <- lift $ lift checkForUpdates
-                           forM_ newTools $ \newTool@(t, l) -> do
-                             -- https://gitlab.haskell.org/haskell/ghcup-hs/-/issues/283
-                             alreadyInstalling' <- hoistExcepts lift $ alreadyInstalling optCommand newTool
-                             when (not alreadyInstalling') $
-                               case t of
-                                 GHCup ->   logWarn ("New GHCup version available: "
-                                              <> tVerToText l
-                                              <> ". To upgrade, run 'ghcup upgrade'")
-                                 _ ->   logWarn ("New "
-                                          <> T.pack (prettyShow t)
-                                          <> " version available. "
-                                          <> "If you want to install this latest version, run 'ghcup install "
-                                          <> T.pack (prettyShow t)
-                                          <> " "
-                                          <> tVerToText l
-                                          <> "'")
-                         Just _ -> pure ()
+                    -- check for new tools
+                    _
+                      | Just False <- optVerbose -> pure ()
+                      | otherwise -> liftIO (lookupEnv "GHCUP_SKIP_UPDATE_CHECK") >>= \case
+                           Nothing -> void $ runE @'[TagNotFound, DayNotFound, NextVerNotFound, NoToolVersionSet] $ do
+                             newTools <- lift $ lift checkForUpdates
+                             forM_ newTools $ \newTool@(t, l) -> do
+                               -- https://gitlab.haskell.org/haskell/ghcup-hs/-/issues/283
+                               alreadyInstalling' <- hoistExcepts lift $ alreadyInstalling optCommand newTool
+                               when (not alreadyInstalling') $
+                                 case t of
+                                   GHCup ->   logWarn ("New GHCup version available: "
+                                                <> tVerToText l
+                                                <> ". To upgrade, run 'ghcup upgrade'")
+                                   _ ->   logWarn ("New "
+                                            <> T.pack (prettyShow t)
+                                            <> " version available. "
+                                            <> "If you want to install this latest version, run 'ghcup install "
+                                            <> T.pack (prettyShow t)
+                                            <> " "
+                                            <> tVerToText l
+                                            <> "'")
+                           Just _ -> pure ()
 
-                -- TODO: always run for windows
-                runConstEffectIOE s' $ runLogger $ (liftIO $ runConstEffectIOE silentLogger (runConstEffect s' (runE ensureShimGen))) >>= \case
-                  VRight _ -> pure ()
-                  VLeft e -> do
-                    logError $ T.pack $ prettyHFError e
-                    liftIO (exitWith (ExitFailure 30))
-                pure s'
+                  -- TODO: always run for windows
+                  (liftIO $ runConstEffectIOE silentLogger (runConstEffect s' (runE ensureShimGen))) >>= \case
+                    VRight _ -> pure ()
+                    VLeft e -> do
+                      logError $ T.pack $ prettyHFError e
+                      liftIO (exitWith (ExitFailure 30))
+                  pure s'
 
 
 #if defined(IS_WINDOWS)
