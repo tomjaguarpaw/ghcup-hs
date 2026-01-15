@@ -234,11 +234,11 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                   (runConstEffectIOE leanAppstate $ runE @'[ContentLengthError, DigestError, DistroNotFound, DownloadFailed, FileDoesNotExistError, GPGError, JSONError, NoCompatibleArch, NoCompatiblePlatform, NoDownload, GHCup.Errors.ParseError, ProcessError, UnsupportedSetupCombo, StackPlatformDetectError] $ do
                      liftE $ getDownloadsF pfreq
                   )
-                    >>= \case
-                          VRight r -> runLogger $ pure r
-                          VLeft  e -> runLogger $ do
+                    >>= (runLogger . \case
+                          VRight r -> pure r
+                          VLeft  e -> do
                             logError $ T.pack $ prettyHFError e
-                            liftIO (exitWith (ExitFailure 2))
+                            liftIO (exitWith (ExitFailure 2)))
                 let s' = AppState settings dirs keybindings ghcupInfo pfreq loggerConfig
 
                 race_ (liftIO $ flipRunConstEffectIOE cleanupTrash s')
