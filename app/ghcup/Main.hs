@@ -213,7 +213,6 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
           let leanAppstate = LeanAppState settings dirs keybindings loggerConfig
           let runLogger = flip runReaderT leanAppstate
           let silentLogger = leanAppstate { loggerConfig = loggerConfig { consoleOutter = \_ -> pure () } } :: LeanAppState
-          let siletRunLogger = runConstEffectIOE silentLogger
 
 
           -------------------------
@@ -283,7 +282,7 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                          Just _ -> pure ()
 
                 -- TODO: always run for windows
-                siletRunLogger (runConstEffect s' (runE ensureShimGen)) >>= \case
+                runConstEffectIOE silentLogger (runConstEffect s' (runE ensureShimGen)) >>= \case
                   VRight _ -> pure ()
                   VLeft e -> do
                     runLogger
