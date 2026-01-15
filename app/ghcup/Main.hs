@@ -263,14 +263,12 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                            forM_ newTools $ \newTool@(t, l) -> do
                              -- https://gitlab.haskell.org/haskell/ghcup-hs/-/issues/283
                              alreadyInstalling' <- alreadyInstalling optCommand newTool
-                             when (not alreadyInstalling') $
+                             when (not alreadyInstalling') $ runLogger $
                                case t of
-                                 GHCup -> runLogger $
-                                            logWarn ("New GHCup version available: "
+                                 GHCup ->   logWarn ("New GHCup version available: "
                                               <> tVerToText l
                                               <> ". To upgrade, run 'ghcup upgrade'")
-                                 _ -> runLogger $
-                                        logWarn ("New "
+                                 _ ->   logWarn ("New "
                                           <> T.pack (prettyShow t)
                                           <> " version available. "
                                           <> "If you want to install this latest version, run 'ghcup install "
