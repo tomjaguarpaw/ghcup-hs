@@ -239,7 +239,7 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                           VLeft  e -> do
                             runLogger
                               (logError $ T.pack $ prettyHFError e)
-                            exitWith (ExitFailure 2)
+                            runLogger (liftIO (exitWith (ExitFailure 2)))
                 let s' = AppState settings dirs keybindings ghcupInfo pfreq loggerConfig
 
                 race_ (liftIO $ flipRunConstEffectIOE cleanupTrash s')
