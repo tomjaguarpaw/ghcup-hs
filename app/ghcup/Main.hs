@@ -262,7 +262,7 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                            newTools <- lift checkForUpdates
                            forM_ newTools $ \newTool@(t, l) -> do
                              -- https://gitlab.haskell.org/haskell/ghcup-hs/-/issues/283
-                             alreadyInstalling' <- alreadyInstalling optCommand newTool
+                             alreadyInstalling' <- runLogger $ lift $ alreadyInstalling optCommand newTool
                              runLogger $ when (not alreadyInstalling') $
                                case t of
                                  GHCup ->   logWarn ("New GHCup version available: "
