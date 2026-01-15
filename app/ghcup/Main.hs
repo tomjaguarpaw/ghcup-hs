@@ -225,7 +225,7 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                 pfreq <- case platformOverride settings of
                            Just pfreq' -> return pfreq'
                            Nothing -> (runLogger . runE @'[NoCompatiblePlatform, NoCompatibleArch, DistroNotFound] $ platformRequest) >>= \case
-                                          VRight r -> pure r
+                                          VRight r -> runLogger $ pure r
                                           VLeft e -> runLogger $ do
                                             logError $ T.pack $ prettyHFError e
                                             liftIO (exitWith (ExitFailure 2))
