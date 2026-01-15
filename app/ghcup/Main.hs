@@ -260,7 +260,7 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                   -- check for new tools
                   _
                     | Just False <- optVerbose -> pure ()
-                    | otherwise -> liftIO (lookupEnv "GHCUP_SKIP_UPDATE_CHECK") >>= \case
+                    | otherwise -> (runConstEffectIOE s' $ runLogger $ liftIO (lookupEnv "GHCUP_SKIP_UPDATE_CHECK")) >>= \case
                          Nothing -> runConstEffectIOE s' $ runLogger $ void $ runE @'[TagNotFound, DayNotFound, NextVerNotFound, NoToolVersionSet] $ do
                            newTools <- lift $ lift checkForUpdates
                            forM_ newTools $ \newTool@(t, l) -> do
