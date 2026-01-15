@@ -220,6 +220,9 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
           -------------------------
 
 
+          let hoistExcepts :: (forall a. m a -> n a) -> Excepts es m a -> Excepts es n a
+              hoistExcepts f (Excepts m) = Excepts (f m)
+
           let appState :: IO AppState
               appState = do
                 pfreq <- runLogger $ case platformOverride settings of
@@ -258,11 +261,11 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                   _
                     | Just False <- optVerbose -> pure ()
                     | otherwise -> lookupEnv "GHCUP_SKIP_UPDATE_CHECK" >>= \case
-                         Nothing -> void $ runConstEffectIOE s' $ runE @'[TagNotFound, DayNotFound, NextVerNotFound, NoToolVersionSet] $ runLogger $ do
+                         Nothing -> void $ runConstEffectIOE s' $ runLogger $ runE @'[TagNotFound, DayNotFound, NextVerNotFound, NoToolVersionSet] $ do
                            newTools <- lift $ lift checkForUpdates
                            forM_ newTools $ \newTool@(t, l) -> do
                              -- https://gitlab.haskell.org/haskell/ghcup-hs/-/issues/283
-                             alreadyInstalling' <- lift $ alreadyInstalling optCommand newTool
+                             alreadyInstalling' <- hoistExcepts lift $ alreadyInstalling optCommand newTool
                              when (not alreadyInstalling') $
                                case t of
                                  GHCup ->   logWarn ("New GHCup version available: "
