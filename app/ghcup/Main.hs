@@ -282,7 +282,7 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                          Just _ -> pure ()
 
                 -- TODO: always run for windows
-                runConstEffectIOE silentLogger (runConstEffect s' (runE ensureShimGen)) >>= (runLogger . \case
+                runLogger (lift $ runConstEffectIOE silentLogger (runConstEffect s' (runE ensureShimGen))) >>= (runLogger . \case
                   VRight _ -> pure ()
                   VLeft e -> do
                     logError $ T.pack $ prettyHFError e
