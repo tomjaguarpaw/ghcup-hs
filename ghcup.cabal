@@ -96,6 +96,8 @@ common app-common-depends
     , async                  ^>=2.2.3
     , attoparsec             ^>= 0.14
     , base                   >=4.12     && <5
+    , bluefin
+    , bluefin-internal
     , bytestring             >=0.10     && <0.13
     , containers             ^>=0.6 || ^>=0.7
     , deepseq                ^>=1.4 || ^>=1.5 || ^>=1.6
@@ -144,6 +146,7 @@ library
   import:             app-common-depends
   exposed-modules:
     GHCup
+    GHCup.Bluefin
     GHCup.Cabal
     GHCup.CabalConfig
     GHCup.Download
