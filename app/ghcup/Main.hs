@@ -235,11 +235,10 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                      liftE $ getDownloadsF pfreq
                   )
                     >>= \case
-                          VRight r -> pure r
-                          VLeft  e -> do
-                            runLogger
-                              (logError $ T.pack $ prettyHFError e)
-                            runLogger (liftIO (exitWith (ExitFailure 2)))
+                          VRight r -> pure nr
+                          VLeft  e -> runLogger $ do
+                            logError $ T.pack $ prettyHFError e
+                            liftIO (exitWith (ExitFailure 2))
                 let s' = AppState settings dirs keybindings ghcupInfo pfreq loggerConfig
 
                 race_ (liftIO $ flipRunConstEffectIOE cleanupTrash s')
