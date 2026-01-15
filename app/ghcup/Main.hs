@@ -42,6 +42,7 @@ import           Control.Exception.Safe
 import           Control.Monad.Fail             ( MonadFail )
 #endif
 import           Control.Monad.Reader
+import           Control.Monad.IO.Unlift        ( MonadUnliftIO( withRunInIO ) )
 import           Data.Aeson                     ( decodeStrict', Value )
 import           Data.Aeson.Encode.Pretty       ( encodePretty )
 import           Data.Either
@@ -244,8 +245,9 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                             liftIO (exitWith (ExitFailure 2))
                 let s' = AppState settings dirs keybindings ghcupInfo pfreq loggerConfig
 
-                race_ (runConstEffectIOE s' $ runLogger $ cleanupTrash)
-                      (threadDelay 5000000 >> (runConstEffectIOE s' $ runLogger (logWarn $ "Killing cleanup thread (exceeded 5s timeout)... please remove leftover files in " <> T.pack (fromGHCupPath recycleDir) <> " manually")))
+                runConstEffectIOE s' $ runLogger $ withRunInIO $ \runInIO ->
+                  race_ (runInIO cleanupTrash)
+                        (runInIO (liftIO (threadDelay 5000000) >> (logWarn $ "Killing cleanup thread (exceeded 5s timeout)... please remove leftover files in " <> T.pack (fromGHCupPath recycleDir) <> " manually")))
 
                 runConstEffectIOE s' $ runLogger $ case optCommand of
                   Nuke -> pure ()
