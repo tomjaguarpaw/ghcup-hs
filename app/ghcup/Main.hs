@@ -364,16 +364,7 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
   alreadyInstalling (Upgrade {}) (GHCup, _) = pure True
   alreadyInstalling _ _ = pure False
 
-  cmp' :: ( HasLog env
-          , MonadFail m
-          , MonadReader env m
-          , HasGHCupInfo env
-          , HasDirs env
-          , MonadThrow m
-          , MonadIO m
-          , MonadCatch m
-          )
-       => Tool
+  cmp' :: Tool
        -> Maybe ToolVersion
        -> GHCTargetVersion
        -> Excepts
@@ -381,7 +372,7 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
              , DayNotFound
              , NextVerNotFound
              , NoToolVersionSet
-             ] m Bool
+             ] (ReaderT AppState IO) Bool
   cmp' tool instVer ver = do
     (v, _) <- liftE $ fromVersion instVer GLax tool
     pure (v == ver)
