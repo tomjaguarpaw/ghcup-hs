@@ -425,7 +425,7 @@ install installCommand settings getAppState' leanAppstate = case installCommand 
 
   installCabal :: InstallOptions -> IO ExitCode
   installCabal InstallOptions{..} = do
-    s'@AppState{ dirs = Dirs{ .. } } <- liftIO getAppState'
+    s'@AppState{ dirs = Dirs{ .. } } <- getAppState'
     (case instBindist of
        Nothing -> runInstTool s' $ do
          (_tvVersion -> v, vi) <- liftE $ fromVersion instVer guessMode Cabal
