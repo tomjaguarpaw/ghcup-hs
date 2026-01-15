@@ -212,7 +212,8 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                 }
           let leanAppstate = LeanAppState settings dirs keybindings loggerConfig
           let runLogger = flip runReaderT leanAppstate
-          let siletRunLogger = runConstEffectIOE (leanAppstate { loggerConfig = loggerConfig { consoleOutter = \_ -> pure () } } :: LeanAppState)
+          let silentLogger = leanAppstate { loggerConfig = loggerConfig { consoleOutter = \_ -> pure () } } :: LeanAppState
+          let siletRunLogger = runConstEffectIOE silentLogger
 
 
           -------------------------
