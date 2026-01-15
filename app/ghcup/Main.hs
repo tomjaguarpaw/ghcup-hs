@@ -230,11 +230,11 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                                             logError $ T.pack $ prettyHFError e
                                             liftIO (exitWith (ExitFailure 2))
 
-                ghcupInfo <-
-                  (runConstEffectIOE leanAppstate $ runLogger $ runE @'[ContentLengthError, DigestError, DistroNotFound, DownloadFailed, FileDoesNotExistError, GPGError, JSONError, NoCompatibleArch, NoCompatiblePlatform, NoDownload, GHCup.Errors.ParseError, ProcessError, UnsupportedSetupCombo, StackPlatformDetectError] $ do
+                ghcupInfo <- runConstEffectIOE leanAppstate $ runLogger $
+                  (runE @'[ContentLengthError, DigestError, DistroNotFound, DownloadFailed, FileDoesNotExistError, GPGError, JSONError, NoCompatibleArch, NoCompatiblePlatform, NoDownload, GHCup.Errors.ParseError, ProcessError, UnsupportedSetupCombo, StackPlatformDetectError] $ do
                      liftE $ getDownloadsF pfreq
                   )
-                    >>= (\x -> runConstEffectIOE leanAppstate $ runLogger $ case x of
+                    >>= (\x -> case x of
                           VRight r -> pure r
                           VLeft  e -> do
                             logError $ T.pack $ prettyHFError e
