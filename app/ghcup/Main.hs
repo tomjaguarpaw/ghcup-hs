@@ -220,7 +220,8 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
           -------------------------
 
 
-          let appState = do
+          let appState :: IO AppState
+              appState = do
                 pfreq <- case platformOverride settings of
                            Just pfreq' -> return pfreq'
                            Nothing -> (runLogger . runE @'[NoCompatiblePlatform, NoCompatibleArch, DistroNotFound] $ platformRequest) >>= \case
