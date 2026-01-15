@@ -260,10 +260,10 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                     | otherwise -> lookupEnv "GHCUP_SKIP_UPDATE_CHECK" >>= \case
                          Nothing -> void $ runConstEffectIOE s' $ runE @'[TagNotFound, DayNotFound, NextVerNotFound, NoToolVersionSet] $ do
                            newTools <- lift checkForUpdates
-                           forM_ newTools $ \newTool@(t, l) -> do
+                           forM_ newTools $ \newTool@(t, l) -> runLogger $ do
                              -- https://gitlab.haskell.org/haskell/ghcup-hs/-/issues/283
-                             alreadyInstalling' <- runLogger $ lift $ alreadyInstalling optCommand newTool
-                             runLogger $ when (not alreadyInstalling') $
+                             alreadyInstalling' <- lift $ alreadyInstalling optCommand newTool
+                             when (not alreadyInstalling') $
                                case t of
                                  GHCup ->   logWarn ("New GHCup version available: "
                                               <> tVerToText l
