@@ -235,7 +235,7 @@ Report bugs at <https://github.com/haskell/ghcup-hs/issues>|]
                      liftE $ getDownloadsF pfreq
                   )
                     >>= \case
-                          VRight r -> pure nr
+                          VRight r -> pure r
                           VLeft  e -> runLogger $ do
                             logError $ T.pack $ prettyHFError e
                             liftIO (exitWith (ExitFailure 2))
